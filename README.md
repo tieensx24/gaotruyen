@@ -1,0 +1,111 @@
+# Dự Án Đọc Truyện (doctruyen) - Full-Stack Manga & Novel Web App
+
+Dự án phát triển ứng dụng đọc truyện tranh (manga/comic) và truyện chữ (novel) trực tuyến full-stack được đóng gói hoàn chỉnh bằng Docker Compose.
+
+---
+
+## 🚀 Tính Năng Chính
+
+*   **Độc giả**:
+    *   Xem danh mục thể loại, truyện tranh, truyện chữ.
+    *   Đọc truyện tranh (cuộn dọc danh sách hình ảnh) & truyện chữ (đọc văn bản định dạng, thống kê từ và thời gian đọc).
+    *   Tự động lưu lịch sử đọc và tiến trình đọc (vị trí cuộn chuột, tỷ lệ đọc) cho chương chữ.
+    *   Đánh giá truyện (Rating từ 1-5 sao), Theo dõi truyện yêu thích (Favorites).
+    *   Bình luận phân cấp (Threaded), gửi sticker động, bày tỏ cảm xúc bình luận (Reaction) và báo cáo bình luận xấu (Report).
+*   **Trang Quản Trị (Admin Dashboard)**:
+    *   Báo cáo thống kê: số lượng thành viên, lượt xem, biểu đồ tăng trưởng lượt xem 7 ngày.
+    *   Quản lý CRUD: Truyện tranh/truyện chữ, chương truyện (upload nhiều ảnh cùng lúc hoặc file nội dung `.txt` cho truyện chữ), thể loại, sticker động.
+    *   Kiểm duyệt bình luận và các báo cáo vi phạm bình luận từ độc giả.
+    *   Quản lý thành viên (xóa hoặc thăng cấp quyền Admin).
+
+---
+
+## 🛠️ Công Nghệ Sử Dụng
+
+*   **Frontend**: React (Vite), Tailwind CSS, Lucide Icons, Axios.
+*   **Backend**: Node.js, Express, Sequelize ORM, Multer, Cloudinary API.
+*   **Database**: MySQL 8.0.
+*   **DevOps**: Docker & Docker Compose, Nginx.
+
+---
+
+## 📁 Cấu Trúc Dự Án
+
+```text
+doctruyen/
+├── backend/                  # Mã nguồn ứng dụng Backend
+│   ├── database/             # File khởi tạo cơ sở dữ liệu (init.sql)
+│   ├── src/
+│   │   ├── config/           # Cấu hình Database & Cloudinary
+│   │   ├── controllers/      # Bộ điều hướng xử lý nghiệp vụ (Admin, Auth, Manga)
+│   │   ├── middlewares/      # Xác thực JWT, xử lý upload tệp tin
+│   │   ├── models/           # Định nghĩa các model Sequelize
+│   │   ├── routes/           # Định nghĩa các đường dẫn API
+│   │   ├── utils/            # Tiện ích chuyển đổi chuỗi, tạo slug
+│   │   └── index.js          # File chạy máy chủ Express
+│   ├── Dockerfile
+│   └── package.json
+│
+├── frontend/                 # Mã nguồn ứng dụng Frontend (React)
+│   ├── src/
+│   │   ├── api/              # Cấu hình API Client (Axios)
+│   │   ├── components/       # Các thành phần tái sử dụng (Header, Footer, Layout)
+│   │   ├── pages/            # Các trang chính (Home, Detail, Reader, Admin, Auth...)
+│   │   ├── utils/            # Tiện ích tạo đường dẫn động
+│   │   ├── App.jsx           # Cấu hình routing cho toàn ứng dụng
+│   │   └── main.jsx          # Entry point của ứng dụng React
+│   ├── Dockerfile
+│   ├── nginx.conf            # Cấu hình Nginx phục vụ ứng dụng React
+│   └── package.json
+│
+├── docker-compose.yml        # Orchestrator cho MySQL, Backend, Frontend
+└── README.md                 # Tài liệu hướng dẫn sử dụng
+```
+
+---
+
+## ⚙️ Hướng Dẫn Cài Đặt & Khởi Chạy
+
+### 1. Chuẩn Bị Môi Trường
+Bạn cần cài đặt sẵn **Docker** và **Docker Compose** trên thiết bị của mình.
+
+### 2. Thiết Lập Biến Môi Trường (`.env`)
+Tạo tệp `.env` tại thư mục gốc của dự án với các thông số mẫu sau (hoặc sửa đổi theo ý muốn):
+
+```env
+MYSQL_ROOT_PASSWORD=doctruyen123
+MYSQL_DATABASE=doctruyen_db
+
+DB_HOST=mysql
+DB_PORT=3306
+DB_NAME=doctruyen_db
+DB_USER=root
+DB_PASSWORD=doctruyen123
+
+JWT_SECRET=doctruyen_super_secret_key
+
+# Cấu hình Cloudinary (Thế bằng tài khoản cá nhân của bạn để upload ảnh bìa & sticker)
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+
+PORT=3000
+```
+
+### 3. Chạy Dự Án Bằng Docker
+Tại thư mục gốc của dự án chứa file `docker-compose.yml`, mở Command Prompt/Terminal và chạy lệnh:
+
+```bash
+docker-compose up --build
+```
+
+Sau khi các container khởi động thành công:
+*   **Frontend (Ứng dụng web)**: Truy cập tại địa chỉ `http://localhost:5173`
+*   **Backend (API Server)**: Truy cập tại địa chỉ `http://localhost:3000`
+*   **Cơ sở dữ liệu (MySQL)**: Lắng nghe ở port `3308` (kết nối nội bộ container là `3306`)
+
+### 4. Tài Khoản Quản Trị Mặc Định (Admin)
+Hệ thống tự động nạp tài khoản admin mẫu khi khởi động database lần đầu:
+*   **Email**: `admin@doctruyen.com`
+*   **Mật khẩu**: `password` (đã mã hóa bcrypt trong tệp SQL).
+*   **Vai trò**: Admin (quản lý toàn bộ chức năng admin qua link `http://localhost:5173/admin`).
